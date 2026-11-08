@@ -19,7 +19,7 @@ import { ApiError } from "./api";
 export function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link
-      to="/login"
+      to="/"
       className={`inline-flex items-center gap-3 ${light ? "text-white" : "text-ink"}`}
       aria-label="RAHMA home"
     >

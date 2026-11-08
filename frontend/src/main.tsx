@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
   Link,
-  Navigate,
   Route,
   Routes,
   useLocation,
@@ -13,6 +12,12 @@ import AuthPage from "./pages/AuthPage";
 import { Overview, Workspace } from "./pages/Workspace";
 import Profile from "./pages/Profile";
 import Users from "./pages/Users";
+import PublicPortal from "./pages/PublicPortal";
+import PortalAdmin from "./pages/PortalAdmin";
+import Households, {
+  HouseholdDetail,
+  HouseholdRegistration,
+} from "./pages/Households";
 import "./styles.css";
 
 function AuthRoute() {
@@ -24,7 +29,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<PublicPortal />} />
           {["login", "signup", "forgot", "reset", "verify", "resend"].map(
             (page) => (
               <Route key={page} path={`/${page}`} element={<AuthRoute />} />
@@ -34,6 +39,14 @@ function App() {
             <Route index element={<Overview />} />
             <Route path="profile" element={<Profile />} />
             <Route path="users" element={<Users />} />
+            <Route path="portal" element={<PortalAdmin />} />
+            <Route path="households" element={<Households />} />
+            <Route path="households/new" element={<HouseholdRegistration />} />
+            <Route path="households/:id" element={<HouseholdDetail />} />
+            <Route
+              path="households/:id/edit"
+              element={<HouseholdDetail edit />}
+            />
           </Route>
           <Route
             path="*"

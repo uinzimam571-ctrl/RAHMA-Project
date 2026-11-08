@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from app.relief_schemas import AssessmentPolicy
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -28,6 +30,8 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     mail_from: str = "RAHMA <noreply@rahma.local>"
+    household_policy: AssessmentPolicy = Field(default_factory=AssessmentPolicy)
+    household_identity_key: SecretStr | None = None
 
     @field_validator("allowed_origins", mode="before")
     @classmethod
@@ -45,6 +49,13 @@ class Settings(BaseSettings):
         if len(secret) < 32 or secret.startswith("replace-"):
             raise ValueError(
                 "Set JWT_SECRET to a randomly generated secret of at least 32 characters."
+            )
+        if self.household_identity_key and (
+            len(self.household_identity_key.get_secret_value()) < 32
+            or self.household_identity_key.get_secret_value().startswith("replace-")
+        ):
+            raise ValueError(
+                "HOUSEHOLD_IDENTITY_KEY must contain at least 32 random characters."
             )
         for origin in [
             self.public_url,
@@ -67,6 +78,10 @@ class Settings(BaseSettings):
                 "The frontend PUBLIC_URL must be included in ALLOWED_ORIGINS."
             )
         if self.environment == "production":
+            if not self.household_identity_key:
+                raise ValueError(
+                    "Production requires a stable HOUSEHOLD_IDENTITY_KEY for CNIC duplicate detection."
+                )
             if self.mail_backend != "smtp":
                 raise ValueError(
                     "Use SMTP for email delivery outside local development."

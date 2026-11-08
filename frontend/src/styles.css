@@ -16,7 +16,8 @@
   }
   button,
   input,
-  select {
+  select,
+  textarea {
     @apply font-[inherit];
   }
   button,
@@ -33,7 +34,8 @@
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
-  select:focus-visible {
+  select:focus-visible,
+  textarea:focus-visible {
     @apply outline-3 outline-offset-3 outline-emerald-300;
   }
   input,

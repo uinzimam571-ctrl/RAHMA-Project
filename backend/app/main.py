@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException
 
-from app import admin, auth
+from app import admin, auth, households, portal
 from app.config import get_settings
 from app.database import connect, initialize
 
@@ -30,8 +30,8 @@ def create_app(settings=None):
             await client.close()
 
     app = FastAPI(
-        title="RAHMA Authentication API",
-        version="1.0.0",
+        title="RAHMA Flood Response API",
+        version="1.1.0",
         lifespan=lifespan,
         docs_url="/docs" if settings.environment != "production" else None,
         redoc_url=None,
@@ -148,4 +148,6 @@ def create_app(settings=None):
 
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(admin.router, prefix="/api/v1")
+    app.include_router(households.router, prefix="/api/v1")
+    app.include_router(portal.router, prefix="/api/v1")
     return app

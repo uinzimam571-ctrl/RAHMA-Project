@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -19,6 +19,7 @@ import { Brand, Button, Notice } from "../components";
 export function Workspace() {
   const auth = useAuth();
   const location = useLocation();
+  useEffect(() => { document.title = "Workspace · RAHMA"; }, [location.pathname]);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -80,9 +81,24 @@ export function Workspace() {
         <nav className="grid gap-1 px-3" aria-label="Workspace navigation">
           {[
             ["/workspace", "Overview", LayoutDashboard],
+            ["/", "Public information portal", LayoutDashboard],
+            ...(["Admin", "Household", "Volunteer"].includes(user.role)
+              ? [
+                  [
+                    "/workspace/households",
+                    user.role === "Admin"
+                      ? "Household verification"
+                      : "Household records",
+                    Users,
+                  ],
+                ]
+              : []),
             ["/workspace/profile", "Profile & security", UserRound],
             ...(user.role === "Admin"
-              ? [["/workspace/users", "User management", Users]]
+              ? [
+                  ["/workspace/users", "User management", Users],
+                  ["/workspace/portal", "Portal publishing", LayoutDashboard],
+                ]
               : []),
           ].map(([to, title, Icon]) => {
             const NavIcon = Icon as typeof Users;
@@ -144,11 +160,15 @@ export function Workspace() {
             <span className="text-xs text-muted">Workspace</span>
             <ChevronRight size={13} className="text-muted" />
             <span className="text-xs font-semibold">
-              {location.pathname.endsWith("/users")
-                ? "User management"
-                : location.pathname.endsWith("/profile")
-                  ? "Profile & security"
-                  : "Overview"}
+              {location.pathname.includes("/households")
+                ? "Household registration"
+                : location.pathname.endsWith("/portal")
+                  ? "Portal publishing"
+                  : location.pathname.endsWith("/users")
+                    ? "User management"
+                    : location.pathname.endsWith("/profile")
+                      ? "Profile & security"
+                      : "Overview"}
             </span>
           </div>
           <span className="badge">
@@ -198,14 +218,26 @@ export function Overview() {
             You’re part of something that matters.
           </h2>
           <p className="mt-4 text-sm leading-7 text-emerald-100/70">
-            Keep your profile accurate and your account secure. Your role
-            determines the information and actions available to you.
+            {user.role === "Admin"
+              ? "Review household registrations and publish current relief information for the communities you support."
+              : ["Household", "Volunteer"].includes(user.role)
+                ? "Register affected households, follow verification progress, and keep relief needs up to date."
+                : "Stay informed with current announcements, relief camp information, and affected-area updates."}
           </p>
           <Link
-            to="/workspace/profile"
+            to={
+              ["Admin", "Household", "Volunteer"].includes(user.role)
+                ? "/workspace/households"
+                : "/"
+            }
             className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-semibold text-brand"
           >
-            Review your profile <ArrowRight size={15} />
+            {user.role === "Admin"
+              ? "Review households"
+              : ["Household", "Volunteer"].includes(user.role)
+                ? "Open household records"
+                : "Open public information"}{" "}
+            <ArrowRight size={15} />
           </Link>
         </div>
         <div className="hidden size-36 place-items-center rounded-full border border-white/10 bg-white/5 sm:grid">
