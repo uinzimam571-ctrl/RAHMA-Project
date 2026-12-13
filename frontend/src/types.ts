@@ -1,4 +1,3 @@
-export type Role = "Admin" | "NGO" | "Volunteer" | "Donor" | "Household";
 export interface User {
   id: string;
   name: string;
